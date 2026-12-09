@@ -7,8 +7,8 @@
 //  ※ 데이터베이스 테이블은 필요 없습니다. Realtime(Broadcast·Presence)만 씁니다.
 //  ※ 비워 두면 온라인 방 기능만 꺼지고, 1인·같이하기 모드는 그대로 됩니다.
 window.GAME_CONFIG = {
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://xpvffvecdjwkldohuuyl.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_QWptpKPoqMPtNzYGU_VHDQ_OhPhd8Ca",
 
   // supabase-js 라이브러리 주소 (보통 바꿀 필요 없음)
   SUPABASE_JS_CDN: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
