@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>콩알포 대작전</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7fd3ff">
+<meta name="description" content="언덕 너머 친구 탱크를 맞혀라! 2~4명이 번갈아 쏘는 만화풍 턴제 포격 대전 게임.">
+
+<!-- ===== 카카오톡·SNS 링크 미리보기 (og 태그) =====
+     카카오톡은 og:image / og:url 에 "전체 주소(https://...)"가 있어야 그림이 나옵니다.
+     주소를 바꾸면 아래 3곳(og:url, og:image, twitter:image)을 함께 고쳐 주세요.
+     (예: https://myname.github.io/kongal-tank/og-image.png) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="콩알포 대작전">
+<meta property="og:title" content="콩알포 대작전 🎯 같이 한 판 붙자!">
+<meta property="og:description" content="링크 누르고 닉네임만 넣으면 바로 입장! 2~4명이 번갈아 쏘는 만화풍 턴제 포격 대전">
+<meta property="og:url" content="https://luke777-cpu.github.io/kongal-tank/">
+<meta property="og:image" content="https://luke777-cpu.github.io/kongal-tank/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="콩알포 대작전 🎯 같이 한 판 붙자!">
+<meta name="twitter:description" content="링크 누르고 닉네임만 넣으면 바로 입장! 2~4명 턴제 포격 대전">
+<meta name="twitter:image" content="https://luke777-cpu.github.io/kongal-tank/og-image.png">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='40' width='48' height='14' rx='7' fill='%23444'/%3E%3Cpath d='M12 40 L18 26 H46 L52 40Z' fill='%23ff6b6b' stroke='%23222' stroke-width='3'/%3E%3Crect x='34' y='16' width='24' height='7' rx='3' transform='rotate(-30 34 22)' fill='%23555'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- 게임 화면 -->
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <button id="btnMenu" class="hud-btn" title="메뉴">≡</button>
+    <button id="btnMute" class="hud-btn" title="소리">🔊</button>
+  </div>
+
+  <!-- 폰 터치 조작판 -->
+  <div id="pad" class="hidden">
+    <div id="padInfo" class="pad-info">&nbsp;</div>
+    <div class="pad-row">
+      <button id="btnLeft" class="pad-btn move">◀</button>
+      <div class="angle-box">
+        <div class="angle-label">각도 <b id="angVal">45</b>°</div>
+        <input type="range" id="angSlider" min="0" max="90" step="1" value="45">
+      </div>
+      <button id="btnRight" class="pad-btn move">▶</button>
+    </div>
+    <div class="pad-row">
+      <button id="btnSpecial" class="pad-btn special">💥 특수탄</button>
+      <button id="btnFire" class="pad-btn fire">꾹 눌러서 발사!</button>
+    </div>
+  </div>
+
+  <!-- 시작 메뉴 -->
+  <div id="scrMenu" class="screen">
+    <div class="panel menu-panel">
+      <h1 class="logo"><span>콩알포</span> 대작전</h1>
+      <p class="sub">언덕 너머 친구 탱크를 맞혀라!</p>
+      <canvas id="menuArt" width="560" height="150"></canvas>
+      <button class="big-btn c1" id="mSolo">🤖 혼자 하기 <small>나 vs 컴퓨터</small></button>
+      <button class="big-btn c2" id="mLocal">🎮 같이 하기 <small>한 기기로 2~4명</small></button>
+      <button class="big-btn c3" id="mOnline">📱 온라인 방 만들기 <small>카톡으로 링크 공유</small></button>
+      <div class="help">
+        <b>조작</b> ←→ 이동 · ↑↓ 각도 · 스페이스 꾹 → 떼면 발사 · B 특수탄
+      </div>
+    </div>
+  </div>
+
+  <!-- 게임 설정 (혼자/같이) -->
+  <div id="scrSetup" class="screen hidden">
+    <div class="panel">
+      <h2 id="setupTitle">설정</h2>
+      <div id="setupBody"></div>
+      <div class="row-btns">
+        <button class="small-btn" id="setupBack">← 뒤로</button>
+        <button class="big-btn c1 inline" id="setupStart">시작!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 온라인: 닉네임 입력 -->
+  <div id="scrJoin" class="screen hidden">
+    <div class="panel">
+      <h2>온라인 방 <span id="joinRoomCode" class="code"></span></h2>
+      <label class="field">닉네임
+        <input id="joinName" maxlength="8" placeholder="예: 포탄왕" autocomplete="off">
+      </label>
+      <div class="field-label">내 탱크</div>
+      <div id="joinTanks" class="tank-pick"></div>
+      <div class="row-btns">
+        <button class="small-btn" id="joinBack">← 처음으로</button>
+        <button class="big-btn c3 inline" id="joinGo">입장하기</button>
+      </div>
+      <p id="joinMsg" class="msg"></p>
+    </div>
+  </div>
+
+  <!-- 온라인: 대기실 -->
+  <div id="scrLobby" class="screen hidden">
+    <div class="panel">
+      <h2>대기실 <span id="lobbyCode" class="code"></span></h2>
+      <div class="link-box">
+        <input id="lobbyLink" readonly>
+        <button class="small-btn" id="btnCopy">링크 복사</button>
+        <button class="small-btn" id="btnShare">공유</button>
+      </div>
+      <p class="hint">카카오톡 단체방에 링크를 붙여 넣으면 친구들이 바로 들어와요. (최대 4명, 그 이상은 관전)</p>
+      <ul id="lobbyList" class="lobby-list"></ul>
+      <div class="field-label">내 탱크</div>
+      <div id="lobbyTanks" class="tank-pick"></div>
+      <div class="row-btns">
+        <button class="small-btn" id="lobbyLeave">나가기</button>
+        <button class="big-btn c1 inline" id="lobbyStart">시작!</button>
+      </div>
+      <p id="lobbyMsg" class="msg"></p>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div id="scrResult" class="screen hidden">
+    <div class="panel result-panel">
+      <canvas id="resultArt" width="220" height="120"></canvas>
+      <h2 id="resultTitle">승리!</h2>
+      <p id="resultSub" class="sub"></p>
+      <div class="row-btns">
+        <button class="small-btn" id="resMenu">메뉴로</button>
+        <button class="big-btn c1 inline" id="resAgain">다시 하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
